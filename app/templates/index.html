@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ app_name }}</title>
+    <link rel="stylesheet" href="{{ url_for('static', path='styles.css') }}">
+</head>
+<body>
+    <main class="shell">
+        <section class="hero">
+            <div class="hero-copy">
+                <p class="eyebrow">Challenge 2 - Narrative to Storyboard</p>
+                <h1>{{ app_name }}</h1>
+                <p class="lede">
+                    Design the storyboard first, then render it. Paste a customer success story, lock a visual language,
+                    and watch the narrative become a panel-by-panel sales storyboard.
+                </p>
+            </div>
+            <div class="hero-card">
+                <p class="hero-card-title">Runtime</p>
+                <p class="hero-card-value">{{ provider|upper }}</p>
+                <p class="hero-card-caption">
+                    {% if provider == "mock" %}
+                    Using the local mock renderer. Add a live provider key to switch to real image generation.
+                    {% else %}
+                    Using a live image provider with structured planning, prompt engineering, and review.
+                    {% endif %}
+                </p>
+            </div>
+        </section>
+
+        <section class="input-panel">
+            <form id="story-form" class="story-form">
+                <label for="story-input">Narrative</label>
+                <textarea id="story-input" name="text" rows="7" placeholder="Paste a short customer success story here..." required>Acme Health was spending hours each week pulling patient operations data from multiple dashboards, and leadership still lacked a clear picture of delays. Sarah, the operations director, was frustrated that her team could spot issues only after they had already affected staffing plans. After adopting Darwix, the team unified those signals into one live view and began acting on bottlenecks the same day. Within a month, Sarah was presenting faster decisions and steadier staffing outcomes to the executive team with confidence.</textarea>
+
+                <div class="form-row">
+                    <div class="field">
+                        <label for="style-name">Style</label>
+                        <select id="style-name" name="style_name">
+                            {% for style_key, style in styles.items() %}
+                            <option value="{{ style_key }}" {% if style_key == default_style %}selected{% endif %}>{{ style.label }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="style-description" id="style-description"></div>
+                    <button id="generate-button" type="submit">Generate Storyboard</button>
+                    <button id="regenerate-board-button" type="button">Regenerate Board</button>
+                </div>
+            </form>
+        </section>
+
+        <section class="status-strip">
+            <div>
+                <p class="status-label">Status</p>
+                <p class="status-message" id="status-bar">Ready to generate.</p>
+            </div>
+            <div class="progress-wrap">
+                <div class="progress-meta">
+                    <span id="progress-count">0 / 0 panels</span>
+                    <span id="progress-latest">Waiting for generation</span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progress-fill"></div>
+                </div>
+            </div>
+        </section>
+
+        <section class="insights-grid">
+            <article class="insight-card">
+                <h2>Story Model</h2>
+                <div id="analysis-summary" class="empty-state">Narrative analysis will appear here.</div>
+            </article>
+            <article class="insight-card">
+                <h2>Visual Bible</h2>
+                <div id="visual-bible-summary" class="empty-state">Continuity anchors will appear here.</div>
+            </article>
+        </section>
+
+        <section class="scene-section">
+            <div class="section-header">
+                <h2>Scene Plan</h2>
+                <p>Semantic grouping turns the raw narrative into storyboard beats before images are generated.</p>
+            </div>
+            <div id="scene-track" class="scene-track">
+                <div class="empty-state">Scene planning will appear here.</div>
+            </div>
+        </section>
+
+        <section class="storyboard-section">
+            <div class="section-header">
+                <h2>Storyboard</h2>
+                <p>Panels appear as they finish review, not just as soon as an image API returns.</p>
+            </div>
+            <div id="storyboard-grid" class="storyboard-grid"></div>
+        </section>
+    </main>
+
+    <template id="panel-template">
+        <article class="panel-card">
+            <div class="panel-image-wrap">
+                <img class="panel-image" alt="">
+                <div class="panel-badge"></div>
+            </div>
+            <div class="panel-body">
+                <p class="panel-caption"></p>
+                <div class="panel-chips"></div>
+                <p class="panel-meta"></p>
+                <details class="prompt-details">
+                    <summary>View engineered prompt</summary>
+                    <pre class="prompt-text"></pre>
+                </details>
+                <button class="regenerate-button" type="button">Regenerate this panel</button>
+            </div>
+        </article>
+    </template>
+
+    <script>
+        window.APP_BOOTSTRAP = {
+            styles: {{ styles | tojson }},
+            defaultStyle: "{{ default_style }}"
+        };
+    </script>
+    <script src="{{ url_for('static', path='app.js') }}" defer></script>
+</body>
+</html>
